@@ -22,7 +22,6 @@ class Square:
 
     @classmethod
     def square_at_of_size(cls, top_left_corner, size):
-        #debug_print(f"SZ {size}")
         return Square(
             [
                 top_left_corner,
@@ -37,11 +36,28 @@ class Square:
         if not Square.is_square(_coord_array):
             raise ValueError(f"invalid coordinates: {_coord_array}")
         self.coord_array = _coord_array
+        self.rows = [x[0] for x in self.coord_array]
+        self.cols = [x[1] for x in self.coord_array]
+        self.size = abs(self.rows[1] - self.rows[0]) + abs(self.cols[1] - self.cols[0])
 
     # rects are equal if they contain the same coords, regardless of order.
     # easiest to compare sets
     def __eq__(self, other_square):
         return set(self.coord_array) == set(other_square.coord_array)
+
+    # "rotates" clockwise around top left corner
+    def rotated_coords(self, rotation=0):
+        if not rotation:
+            return self.coord_array
+        r = [
+            self.coord_array[0],
+            (self.coord_array[1][0] + rotation, self.coord_array[1][1] - rotation),
+            (self.coord_array[3][0], self.coord_array[3][1] - 2 * rotation),
+            (self.coord_array[2][0] - rotation, self.coord_array[2][1] - rotation)
+        ]
+        #debug_print(f"SZ {self.size} R {rotation}: {self.coord_array} -> {r}")
+        return r
+
 
 
 class AdventDay(Day.Base):
@@ -49,11 +65,13 @@ class AdventDay(Day.Base):
     GROUND = "."
 
     TEST = [
-        "#.#.#",
-        ".....",
-        "#.#.#",
-        ".....",
-        "#.#.#",
+        "..#....",
+        "....#..",
+        ".#....#",
+        "...#...",
+        "#....#.",
+        "..#....",
+        "....#..",
     ]
     
 
@@ -63,6 +81,12 @@ class AdventDay(Day.Base):
     def __init__(self, run_args):
         import argparse
         super(AdventDay, self).__init__(2026, 3)
+        self.args_parser.add_argument(
+            "--include-rotations",
+            action=argparse.BooleanOptionalAction,
+            default=False,
+            dest="include_rotations",
+        )
         self.add_args(run_args)
 
 
@@ -78,22 +102,36 @@ class AdventDay(Day.Base):
         n = 0
         # squares must fit smallest dimension
         # assumes grid itself is square
+        #debug_print(f"CHECKING {len(self.trees)} TREES")
         for c in self.trees:
-            for i in range(1, self.grid.size[0] - max(c)):
+            m = 0
+            d = 0 if self.include_rotations else max(c)
+            # this can be whittled down further based on the location of the
+            # coordinate relative to the boundary
+            max_square_size = self.grid.size[0] - d
+            #debug_print(f"MAX SQ {max_square_size}")
+            for i in range(1, max_square_size):
                 s = Square.square_at_of_size(c, i)
                 #debug_print(f"CHECK SQ {s.coord_array} AT {c}")
-                #if s.coord_array[0] in self.trees and s.coord_array[1] in self.trees and s.coord_array[2] in self.trees and s.coord_array[3] in self.trees:
                 if all([x in self.trees for x in s.coord_array]):
-                    #debug_print(f"FOUND SQ SIZE {i + 1}  AT {c}")
                     n += 1
+                    m += 1
+                if not self.include_rotations:
+                    continue
+                #if m:
+                #    debug_print(f"FOUND {m} UNROTATED SQ SIZE {i + 1} AT {c}")
+                for r in range(1, i):
+                    rs = s.rotated_coords(r)
+                    #debug_print(f"CHECK SQ SIZE {i + 1} ROTATED {r} AT {c}: {rs}")
+                    if all([x in self.trees for x in rs]):
+                        #debug_print(f"FOUND SQ SIZE {i + 1} ROTATED {r} AT {c}: {rs}")
+                        n += 1
+                        m += 1
+            #debug_print(f"FOUND {m} SQ AT {c}; TOTAL {n}")
         return n
-
-
 
 
     def _parse(self):
         self.grid = Day.Grid.grid_of_size(len(self.input), len(self.input[0]))
         #debug_print(f"GRID {self.grid.size}")
         self.trees = [x for x in self.grid.flat_array if self.input[x[0]][x[1]] == AdventDay.TREE]
-        #debug_print(f"TREES {self.trees}")
-
