@@ -3,34 +3,37 @@ from utils.debug import debug_print, debug_if
 
 class Microwave:
 
-    @staticmethod
-    def append(y):
-        return lambda x: y if x == "0" else x + y
+    # increases string size
+    def append(self, y):
+        return lambda x: y if x == "0" else (x + y if len(x + y) < self.max_display else x)
 
-    @staticmethod
-    def div(y):
+    # can only shorten a string
+    def div(self, y):
         return lambda x: str(int(x) // int(y))
 
-    @staticmethod
-    def mult(y):
-        return lambda x: str(int(x) * int(y))
+    def mult(self, y):
+        return lambda x: str(int(x) * int(y)) if len(str(int(x) * int(y))) <= self.max_display else x
 
-    @staticmethod
-    def swap(a, b):
+    # does not change string size
+    def swap(self, a, b):
         return lambda y: y.replace(a, b)
 
-    @staticmethod
-    def to_octal(y):
-        return oct(int(y))[2:]
+     # can increase string size
+    def to_octal(self, y):
+        return oct(int(y))[2:] if len(oct(int(y))[2:]) <= self.max_display else y
 
-    @staticmethod
-    def trim(y):
+    # can only shorten a string
+    def trim(self, y):
         return y[:-1] if len(y) > 1 else "0"
         
-
     
-    def __init__(self, button_str):
+    def __init__(self, button_str, max_display=4):
+        import math
+
         self._parse_buttons(button_str)
+        self.max_display = max_display
+        # all possible display values
+        self.domain = range(int(math.pow(10, self.max_display)))
         self.reset()
 
     def int_val(self):
@@ -38,10 +41,7 @@ class Microwave:
 
     
     def press(self, b):
-        #debug_print(f"VAL {self.val} -> {b} -> ", end="")
-        op = self.buttons[b]
-        self.val = op(self.val)
-        #debug_print(self.val)
+        self.val = self.buttons[b](self.val)
 
 
     def reset(self):
@@ -55,28 +55,28 @@ class Microwave:
             noop = lambda y: y
 
             if x.isdigit():
-                self.buttons[b] = Microwave.append(x)
+                self.buttons[b] = self.append(x)
                 continue
 
             # strip the leading "0o"
             if x == "oct":
-                self.buttons[b] = Microwave.to_octal
+                self.buttons[b] = self.to_octal
                 continue
 
             if x == "bksp":
-                self.buttons[b] = Microwave.trim
+                self.buttons[b] = self.trim
                 continue
 
             if x[0] == "*":
-                self.buttons[b] = Microwave.mult(x[1])
+                self.buttons[b] = self.mult(x[1])
                 continue
  
             if x[0] == "/":
-                self.buttons[b] = Microwave.div(x[1])
+                self.buttons[b] = self.div(x[1])
                 continue
 
             if "->" in x:
-                self.buttons[b] = Microwave.swap(x[0], x[-1])
+                self.buttons[b] = self.swap(x[0], x[-1])
                 continue
 
             self.buttons[b] = noop
@@ -102,24 +102,28 @@ class AdventDay(Day.Base):
         self.add_args(run_args)
 
 
+
     def run(self):
-        import itertools
         from utils import mathutils
         n = 0
         # input is a single line
         m = Microwave(self.input[0])
-        unique_vals = set()
-        for i in range(self.max_presses):
-            #for combos in itertools.combinations_with_replacement(m.buttons.keys(), i + 1):
-            for combos in itertools.product(m.buttons.keys(), repeat=i + 1):
-                m.reset()
-                #debug_print(f"COMBO {combos}")
-                for b in combos:
-                    m.press(b)
-                #debug_print(f"FINAL VAL {m.int_val()}")
-                unique_vals.add(m.int_val())
-        #debug_print(f"UNIQUE VALS {unique_vals}")
+        unique_vals = self._unique_vals(m)
+        debug_print(f"UNIQUE VALS {sorted(list(unique_vals))}")
         n = mathutils.sum(unique_vals)
+
         debug_print(f"RUN {self.year} {self.day}: {n}")
         return n
  
+
+    def _unique_vals(self, microwave):
+        import itertools
+
+        unique_vals = set()
+        for i in range(self.max_presses):
+            for combos in itertools.product(microwave.buttons.keys(), repeat=i + 1):
+                microwave.reset()
+                for b in combos:
+                    microwave.press(b)
+                unique_vals.add(microwave.int_val())
+        return unique_vals
