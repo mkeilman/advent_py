@@ -52,11 +52,16 @@ class LightGrid:
     # the path length is the same as the length of the side of
     # the grid regardless of the actual path found
     def find_center(self):
+        c0 = self.corners[0]
         for n in self.interior:
-            num_ok = 0
-            for c in self.corners:
+            p0 = self.path(n, c0)
+            l0 = len(p0)
+            debug_print(f"BASE CORNER PATH LEN {l0}")
+            num_ok = 1
+            for c in self.corners[1:]:
                 p = self.path(n, c)
-                if len(p) != self.side_len():
+                if len(p) != l0:
+                #if len(p) != self.side_len():
                     break
                 num_ok += 1
                 debug_print(f"GOOD PATH {p} {num_ok}")
@@ -99,9 +104,9 @@ class LightGrid:
             # of a path (inclusive) between nodes is half the perimeter.
             # try a different child (??)
             if node2 in child_path:
-                #if len(p) + len(child_path) > 2 * self.side_len() - 1:
-                #    debug_print(f"{t}{p + child_path} TOO LONG")
-                #    continue
+                if len(p) + len(child_path) > 2 * self.side_len() - 1:
+                    #debug_print(f"{t}{p + child_path} TOO LONG")
+                    continue
                 p.extend(child_path)
                 break
             #debug_print(f"{t}ADDING {child_path} TO {p}")
@@ -120,14 +125,42 @@ class LightGrid:
 
 class AdventDay(Day.Base):
 
+    #TEST = [
+    #    "7-8",
+    #    "6-9,8",
+    #    "1-4,6",
+    #    "5-7,6,2",
+    #    "9-2,4",
+    #    "3-1",
+    #    "8-3",
+    #]
+
     TEST = [
-        "7-8",
-        "6-9,8",
-        "1-4,6",
-        "5-7,6,2",
-        "9-2,4",
-        "3-1",
-        "8-3",
+        "a-b,f",
+        "b-a,c,g",
+        "c-b,d,h",
+        "d-c,e,i",
+        "e-d,j",
+        "f-a,g,k",
+        "g-b,f,h,l",
+        "h-c,g,i,m",
+        "i-d,h,j,n",
+        "j-e,i,o",
+        "k-f,l,p",
+        "l-k,g,m,q",
+        "m-h,l,n,r",
+        "n-i,m,o,s",
+        "o-j,n,t",
+        "p-k,q,u",
+        "q-p,l,r,v",
+        "r-m,q,s,w",
+        "s-n,r,t,x",
+        "t-o,s,y",
+        "u-p,v",
+        "v-q,u,w",
+        "w-r,v,x",
+        "x-s,w,y",
+        "y-t,x",
     ]
 
 
@@ -143,7 +176,10 @@ class AdventDay(Day.Base):
         debug_print(f"GRID SIZE {self.light_grid.size()} SIDE {self.light_grid.side_len()}")
         debug_print(f"NUM EDGES {len(self.light_grid.edges)} CORNERS {self.light_grid.corners} NUM INT {len(self.light_grid.interior)}")
         #debug_print(f"C1 - C2 {self.light_grid.path(self.light_grid.corners[0], self.light_grid.corners[1])}")
-        #debug_print(f"C1 - C2 {self.light_grid.path('6', '7')}")
+        #debug_print(f"C1 - C2 {self.light_grid.path('m', 'a')}")
+        #debug_print(f"C1 - C2 {self.light_grid.path('m', 'e')}")
+        #debug_print(f"C1 - C2 {self.light_grid.path('m', 'u')}")
+        #debug_print(f"C1 - C2 {self.light_grid.path('m', 'y')}")
         n = self.light_grid.center
         debug_print(f"RUN {self.year} {self.day}: {n}")
         return n
