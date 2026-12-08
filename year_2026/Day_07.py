@@ -4,9 +4,12 @@ from utils.debug import debug_print, debug_if
 
 class ShovelFinder:
 
+    SHOVEL = "SHOVEL"
+
     def __init__(self, instructions):
         self.instructions = instructions
         self.vars = self._get_variables()
+        debug_print(f"VARS {self.vars}")
         self.matrix, self.rhs = self._build_matrix()
 
 
@@ -25,8 +28,9 @@ class ShovelFinder:
         rhs = []
         variable_regex = r"[A-Z]+"
         coord_regex = r"-?\d+"
+        skip = self._lines_to_skip(self.instructions)
         for i, line in enumerate(self.instructions):
-            if i in self.skip:
+            if i in skip:
                 continue
             row = len(self.vars) * [0]
             v_indices = [self.vars.index(x) for x in re.findall(variable_regex, line)]
@@ -81,34 +85,63 @@ class ShovelFinder:
 
         skip = []
         # go backwards so we can delete safely
-        for i in range(len(equations) - 1, 0, -1):
-            row_vars = equations[i]
-            other_vars = collectionutils.flatten([x for j, x in enumerate(equations) if j != i])
-            #debug_print(f"CHECK {row_vars} IN OTHER ROWS {other_vars}")
-            if not any([x in other_vars for x in row_vars]):
-                debug_print(f"ISOLATED VARS AT {i}: {row_vars}")
-                del equations[i]
+        #for i in range(len(equations) - 1, 0, -1):
+        #    row_vars = equations[i]
+        #    other_vars = collectionutils.flatten([x for j, x in enumerate(equations) if j != i])
+        #    #debug_print(f"CHECK {row_vars} IN OTHER ROWS {other_vars}")
+        #    if not any([x in other_vars for x in row_vars]):
+        #        debug_print(f"ISOLATED VARS AT {i}: {row_vars}")
+        #        del equations[i]
+        #        skip.append(i)
+
+        # find vars that have no connection to SHOVEL
+        #c = list(set(self._follow_connections(equations)))
+        #debug_print(f"CONN TO SHOVEL {c}")
+        for i in range(len(equations)):
+            r = equations[i]
+            if not any([x in self.vars for x in r]):
                 skip.append(i)
+        debug_print(f"WILL SKIP {skip}")
         return skip
-                
+
+    def _follow_connections(self, equations, exclusions=None, start=SHOVEL):
+        c = []
+        ex = [] if exclusions is None else exclusions
+        #debug_print(f"EXCLUDE {ex}")
+
+
+        conn = [x for x in equations if start in x and x not in ex]
+        #debug_print(f"CONN {start} -> {conn}")
+        if not conn:
+            return []
+        #c.extend(conn)
+        for k in conn:
+            c.extend(k)
+            ex.append(k)
+            for j in [x for x in k if x != start]:
+                #debug_print(f"CHECK {j}")
+                c.extend(self._follow_connections(equations, exclusions=ex, start=j))
+        return c
+
 
     def _get_variables(self):
         import re
         from utils import collectionutils
 
-        #v = set()
         eqs = []
         variable_regex = r"[A-Z]+"
         for line in self.instructions:
             eqs.append(re.findall(variable_regex, line))
-            #v.update(vars)
 
-        self.skip = self._lines_to_skip(eqs)
+        
+
+        #self.skip = 
         #debug_print(f"CLEANED EQS {eqs}")
 
         # sort the variable names for readability
         #return sorted(list(v))
-        return sorted(list(set(collectionutils.flatten(eqs))))
+        #return sorted(list(set(collectionutils.flatten(eqs))))
+        return sorted(list(set(self._follow_connections(eqs))))
         
 
 
