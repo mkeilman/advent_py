@@ -8,6 +8,8 @@ class ShovelFinder:
 
     def __init__(self, instructions):
         self.instructions = instructions
+        self.var_freqs = self._var_freqs()
+        debug_print(f"VAR OCCURANCES {self.var_freqs}")
         self.vars = self._get_variables()
         #debug_print(f"VARS {self.vars}")
         self.matrix, self.rhs = self._build_matrix()
@@ -21,8 +23,8 @@ class ShovelFinder:
 
     def _build_matrix(self):
         import re
-        from utils import collectionutils
 
+        d = dict()
         matrix = []
         rhs = []
         coord_regex = r"-?\d+"
@@ -54,28 +56,56 @@ class ShovelFinder:
                 rhs.append([0, 0])
 
             matrix.append(row)
-    
+
         return matrix, rhs
 
+    # when building the matrix, skip lines that
+    # do not contain any of the variables connected to the
+    # target var
     def _lines_to_skip(self, equations):
 
         skip = []
 
         for i in range(len(equations)):
             r = self._vars_in_line(equations[i])
-            b = [x in self.vars for x in r]
-            #debug_print(f"VAR OVERLAP IN {r}: {b}")
             if not any([x in self.vars for x in r]):
-                #debug_print(f"WILL SKIP {r}")
                 skip.append(i)
-        #debug_print(f"SKIP ROWS {skip}")
         return skip
 
 
+    def find_x_in_solution(self, sln):
+        import operator
+
+        s_min_x = min([x[0] for x in sln])
+        s_min_y = min([x[1] for x in sln])
+        s_max_x = max([x[0] for x in sln])
+        s_max_y = max([x[1] for x in sln])
+
+        sz_x = abs(s_max_x - s_min_x)
+        sz_y = abs(s_max_y - s_min_y)
+
+        debug_print(f"SLN RANGE X {s_min_x}-{s_max_x} ({sz_x}) Y {s_min_y}-{s_max_y} ({sz_y})")
+
+        x_x = s_min_x + sz_x / 2
+        x_y = s_min_y + sz_y / 2
+        debug_print(f"SLN 'X'? {x_x},{x_y}")
+
+        #num_bins = 32
+        #bx = sz_x / num_bins
+        #by = sz_y / num_bins
+        #for i in range(num_bins):
+        #    dx = (s_min_x + i * bx, s_min_x + (i + 1) * bx)
+        #    s = ""
+        #    for j in range(num_bins):
+        #        dy = (s_min_y + j * by, s_min_y + (j + 1) * by)
+        #        s += "o" if any([dx[0] <= x[0] <= dx[1] and dy[0] <= x[1] <= dy[1] for x in sln_sorted]) else "."
+        #    debug_print(s)
+
+
     # find vars that have a connection to SHOVEL
-    def _follow_connections(self, equations, exclusions=None, start=SHOVEL):
+    def _follow_connections(self, equations, exclude_rows=None, start=SHOVEL):
         c = []
-        ex = [] if exclusions is None else exclusions
+        ex = [] if exclude_rows is None else exclude_rows
 
         conn = [x for x in equations if start in x and x not in ex]
         if not conn:
@@ -84,8 +114,32 @@ class ShovelFinder:
             c.extend(k)
             ex.append(k)
             for j in [x for x in k if x != start]:
-                c.extend(self._follow_connections(equations, exclusions=ex, start=j))
+                c.extend(self._follow_connections(equations, exclude_rows=ex, start=j))
         return c
+
+    def _var_freqs(self):
+        d = dict()
+        for line in self.instructions:
+            for var in self._vars_in_line(line):
+                if var not in d:
+                    d[var] = 0
+                d[var] += 1
+        return d
+
+
+    def _all_vars(self):
+        v = set()
+        d = dict()
+        for line in self.instructions:
+            vv = self._vars_in_line(line)
+            for var in vv:
+                if var not in d:
+                    d[var] = 0
+                d[var] += 1
+            v.update(vv)
+
+        #debug_print(f"VAR OCCURANCES {d}")
+        return sorted(list(v))
 
 
     def _get_variables(self):
@@ -129,15 +183,16 @@ class AdventDay(Day.Base):
     def run(self):
         n = 0
         finder = ShovelFinder(self.input)
-        #debug_print(f"VARS {finder.vars}")
-        debug_print(f"MATRIX {len(finder.matrix)} x {len(finder.matrix[0])}")
-        #debug_print(f"RHS {finder.rhs}")
+        debug_print(f"MATRIX SZ {len(finder.matrix)} x {len(finder.matrix[0])}")
         sln = finder.solve_matrix()
+
+        finder.find_x_in_solution(sln)
+        #for v in finder.vars:
+        #    debug_print(f"V {v} AT {sln[finder.vars.index(v)]}")
 
         # the solved coordinates is a numpy array
         s = list(sln[finder.vars.index(ShovelFinder.SHOVEL)])
         n = ",".join([str(int(x)) for x in s])
-        debug_print(f"SHOVEL AT {s}")
         debug_print(f"RUN {self.year} {self.day}: {n}")
         return n
  
