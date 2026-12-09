@@ -41,21 +41,13 @@ class AdventDay(Day.Base):
 
         # can "forget" previous steps if this gets too long
         # we add i for every loop, so the total length grows by i(i + 1) / 2
-        #while len(p) < self.start + self.length:
         while l < self.start + self.length:
-            #p += p[n - 1:2 * n -1][::-1]
-            section = p[:n]
-            rev_sec = section[::-1]
-            p += rev_sec
-            #debug_print(f"{n} APPENDING {section} REVERSED: {rev_sec} -> {p}")
-            #debug_print(f"{n} TRIMMING {p[0]}")
-            # don't need leading char
+            p += p[:n][::-1]
+
+            # drop leading char
             p = p[1:]
-            #debug_print(f"{n} TRIMMED P {p}")
             l = len(self.seed) + (n * (n + 1)) // 2
             n += 1
-            
-            #l = len(self.seed) + (n * (n + 1)) // 2
             
         #return p[self.start - 1:self.start + self.length - 1]
         # removed n chars
