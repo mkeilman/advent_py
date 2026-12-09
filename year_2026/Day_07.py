@@ -24,7 +24,6 @@ class ShovelFinder:
     def _build_matrix(self):
         import re
 
-        d = dict()
         matrix = []
         rhs = []
         coord_regex = r"-?\d+"
@@ -62,7 +61,7 @@ class ShovelFinder:
     # when building the matrix, skip lines that
     # do not contain any of the variables connected to the
     # target var
-    def _lines_to_skip(self, equations):
+    def _lines_to_skip(self, equations, target=SHOVEL):
 
         skip = []
 
@@ -71,36 +70,6 @@ class ShovelFinder:
             if not any([x in self.vars for x in r]):
                 skip.append(i)
         return skip
-
-
-    def find_x_in_solution(self, sln):
-        import operator
-
-        s_min_x = min([x[0] for x in sln])
-        s_min_y = min([x[1] for x in sln])
-        s_max_x = max([x[0] for x in sln])
-        s_max_y = max([x[1] for x in sln])
-
-        sz_x = abs(s_max_x - s_min_x)
-        sz_y = abs(s_max_y - s_min_y)
-
-        debug_print(f"SLN RANGE X {s_min_x}-{s_max_x} ({sz_x}) Y {s_min_y}-{s_max_y} ({sz_y})")
-
-        x_x = s_min_x + sz_x / 2
-        x_y = s_min_y + sz_y / 2
-        debug_print(f"SLN 'X'? {x_x},{x_y}")
-
-        #num_bins = 32
-        #bx = sz_x / num_bins
-        #by = sz_y / num_bins
-        #for i in range(num_bins):
-        #    dx = (s_min_x + i * bx, s_min_x + (i + 1) * bx)
-        #    s = ""
-        #    for j in range(num_bins):
-        #        dy = (s_min_y + j * by, s_min_y + (j + 1) * by)
-        #        s += "o" if any([dx[0] <= x[0] <= dx[1] and dy[0] <= x[1] <= dy[1] for x in sln_sorted]) else "."
-        #    debug_print(s)
-
 
     # find vars that have a connection to SHOVEL
     def _follow_connections(self, equations, exclude_rows=None, start=SHOVEL):
