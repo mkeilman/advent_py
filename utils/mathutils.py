@@ -38,3 +38,22 @@ def product(arr, init_val=1):
     """
     return functools.reduce((lambda x, y: x * y), arr, init_val)
 
+
+def taxicab_dist(coord1, coord2):
+    """Returns the taxicab distance between two coordinates
+
+    Args:
+        coord1 (number[]): colection of integer values
+        coord2 (number[]): colection of integer values
+
+    Returns:
+        (number): integer distance
+    """
+    if not len(coord1) or not len(coord2):
+        raise ValueError(f"coods must have dimension > 0: c1 {len(coord1)}; / c2 {len(coord2)}")
+    if len(coord1) != len(coord2):
+        raise ValueError(f"coods must have equal dimension > 0: {len(coord1)} != {len(coord2)}")
+    t = 0
+    for i in range(len(coord1)):
+        t += abs(coord1[i] - coord2[i])
+    return t
