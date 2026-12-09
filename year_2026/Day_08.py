@@ -51,7 +51,7 @@ class AdventDay(Day.Base):
             
         #return p[self.start - 1:self.start + self.length - 1]
         # removed n chars
-        debug_print(f"NEW START {self.start - n} LEN {len(p)}")
+        debug_print(f"AFTER {n} NEW START {self.start - n} LEN {len(p)}")
         return p[self.start - n:self.start - n + self.length]
 
     def _parse(self):
