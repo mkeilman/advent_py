@@ -63,9 +63,11 @@ class AdventDay(Day.Base):
     }
 
 
-    @classmethod
-    def _can_reach(cls, coord1, trace, coord2): 
-        t = cls.TRACES[trace]["connections"]
+    def _can_reach(self, coord1, trace, coord2): 
+        # if trace is damaged, we can connect if geometrically connected
+        if trace == AdventDay.DAMAGED:
+            return coord2 in self.grid.neighborhood(coord1)
+        t = AdventDay.TRACES[trace]["connections"]
         return any([Day.Grid.add(coord1, t[i]) == coord2 for i in range(len(t))])
 
 
@@ -85,12 +87,18 @@ class AdventDay(Day.Base):
         from utils import mathutils
 
         n = 0
-        self.input = AdventDay.TEST_SOLVED
+        #self.input = AdventDay.TEST_SOLVED
         self._parse()
+        #self.print_input()
+        r = self._repair()
+        debug_print(f"MADE {r} REPAIRS")
         self.print_input()
-        while self._repair() > 0:
+        while r > 0:
+            r = self._repair()
+            debug_print(f"MADE {r} REPAIRS")
             self.print_input()
         self.print_input()
+        debug_print(f"DONE")
         n = mathutils.sum([self._print_time(x) for x in self.grid.flat_array])
         debug_print(f"RUN {self.year} {self.day}: {n}")
         return n
@@ -121,41 +129,59 @@ class AdventDay(Day.Base):
             # if there is only one valid trace for this position, assign it and
             # keep going
             v = self._valid_traces_at(coord)
+            debug_print(f"CHECK {coord}: {v}")
             if len(v) == 1:
-                self._set_trace_at(coord, v[0])
+                self._repair_trace_at(coord, v[0])
                 num_repairs += 1
                 continue
 
             n = self.grid.neighborhood(coord)
+            valid_set = set(v)
             for c in n:
-
+                nt = self._input_at(c)
+                debug_print(f"  N {c} of {coord}")
                 # if this neighbor is damaged, it gives no clues; move to the next
-                if self._input_at(c) == AdventDay.DAMAGED:
+                if nt == AdventDay.DAMAGED:
+                    #debug_print(f"N {c} OF {coord} IS DAMAGED")
                     continue
 
                 # if this neighbor is an obstruction, remove the traces that 
                 # can lead there
-                if self._input_at(c) == AdventDay.TRACE_OBSTRUCTION:
-                    debug_print(f"N IS OBSTR")
-                    v = [x for x in v if not AdventDay._can_reach(coord, x, c)]
+                if nt == AdventDay.TRACE_OBSTRUCTION:
+                    #debug_print(f"N {c} OF {coord} IS OBSTR")
+                    v = [x for x in v if not self._can_reach(coord, x, c)]
                     continue
 
-                # this neighbor is a connector; remove traces that cannot connect
-                #debug_print(f"N IS CONNECTOR")
-                #v = [x for x in v if AdventDay._can_reach(coord, x, c)]
+                n_set = set()
+                # this neighbor is a connector; traces must be able to connect to this coord
+                # AND go the other way
+                debug_print(f" N {c} of {coord} IS CONNECTOR: {nt}")
+                #v = [x for x in v if not self._can_reach(coord, x, c) or not self._can_reach(c, x, coord)]
+                for t in v:
+                    if self._can_reach(coord, t, c) and self._can_reach(c, nt, coord):
+                        debug_print(f" {c} {nt} <-> {t} {coord}")
+                        n_set.add(t)
 
+                if n_set:
+                    valid_set = valid_set.intersection(n_set)
 
-            debug_print(f"NEW VALID AT {coord} {v}")
+            debug_print(f"NEW VALID AT {coord} {v} VS SET {valid_set}")
             if len(v) == 1:
-                self._set_trace_at(coord, v[0])
+                self._repair_trace_at(coord, v[0])
+                num_repairs += 1
+                continue
+
+            if len(valid_set) == 1:
+                self._repair_trace_at(coord, list(valid_set)[0])
                 num_repairs += 1
             
         return num_repairs
 
 
-    def _set_trace_at(self, coord, trace):
+    def _repair_trace_at(self, coord, trace):
         s = self.input[coord[0]]
         self.input[coord[0]] = s[:coord[1]] + trace + s[coord[1] + 1:]
+
 
     # based purely on geometry, not trace arrangement
     def _valid_traces_at(self, coord):
