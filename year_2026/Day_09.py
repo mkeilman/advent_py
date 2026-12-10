@@ -14,6 +14,15 @@ class AdventDay(Day.Base):
         "...#..",
     ]
 
+    TEST_SOLVED = [
+        "F-7#F7",
+        "L.....",
+        "F..JF.",
+        "L..7..",
+        "F.....",
+        "L-J#LJ",
+    ]
+
     TRACE_OBSTRUCTION = "#"
     TRACE_VERT = "|"
     TRACE_HORIZ = "-"
@@ -23,19 +32,40 @@ class AdventDay(Day.Base):
     TRACE_AL = "J"
 
     TRACES = {
-        TRACE_OBSTRUCTION: ((0, 0), (0, 0)),
-        TRACE_HORIZ: ((0, -1), (0, 1)),
-        TRACE_VERT: ((-1, 0), (1, 0)),
-        TRACE_BR: ((0, 1), (1, 0)),
-        TRACE_BL: ((1, 0), (0, -1)),
-        TRACE_AR: ((-1, 0), (0, 1)),
-        TRACE_AL: ((-1, 0), (0, -1)),
+        TRACE_OBSTRUCTION: {
+            "connections": ((0, 0), (0, 0)),
+            "time": None,
+        },
+        TRACE_HORIZ: {
+            "connections": ((0, -1), (0, 1)),
+            "time": 3,
+        },
+        TRACE_VERT: {
+            "connections": ((-1, 0), (1, 0)),
+            "time": 2,
+        },
+        TRACE_BR: {
+            "connections": ((0, 1), (1, 0)),
+            "time": 5,
+        },
+        TRACE_BL: {
+            "connections": ((1, 0), (0, -1)),
+            "time": 7,
+        },
+        TRACE_AR: {
+            "connections": ((-1, 0), (0, 1)),
+            "time": 11,
+        },
+        TRACE_AL: {
+            "connections": ((-1, 0), (0, -1)),
+            "time": 13,
+        },
     }
 
 
     @classmethod
     def _can_reach(cls, coord1, trace, coord2): 
-        t = cls.TRACES[trace]
+        t = cls.TRACES[trace]["connections"]
         return any([Day.Grid.add(coord1, t[i]) == coord2 for i in range(len(t))])
 
 
@@ -52,12 +82,16 @@ class AdventDay(Day.Base):
 
 
     def run(self):
+        from utils import mathutils
+
         n = 0
+        self.input = AdventDay.TEST_SOLVED
         self._parse()
         self.print_input()
         while self._repair() > 0:
             self.print_input()
         self.print_input()
+        n = mathutils.sum([self._print_time(x) for x in self.grid.flat_array])
         debug_print(f"RUN {self.year} {self.day}: {n}")
         return n
 
@@ -69,7 +103,15 @@ class AdventDay(Day.Base):
     def _parse(self):
         self.grid = Day.Grid.grid_of_size(len(self.input), len(self.input[0]))
         self.valid_traces = self._valid_traces()
+
  
+    def _print_time(self, coord):
+        t = self._input_at(coord)
+        if t == AdventDay.DAMAGED or t == AdventDay.TRACE_OBSTRUCTION:
+            return 0
+
+        return AdventDay.TRACES[t]["time"] * (1 + coord[0] + 1000 * coord[1])
+
 
     def _repair(self):
         num_repairs = 0
@@ -122,8 +164,8 @@ class AdventDay(Day.Base):
 
         # only traces that can connect to a neighbor are valid
         for t in AdventDay.TRACES:
-            tc0 = Day.Grid.add(coord, AdventDay.TRACES[t][0])
-            tc1 = Day.Grid.add(coord, AdventDay.TRACES[t][1])
+            tc0 = Day.Grid.add(coord, AdventDay.TRACES[t]["connections"][0])
+            tc1 = Day.Grid.add(coord, AdventDay.TRACES[t]["connections"][1])
             if tc0 in n and tc1 in n:
                 valid_traces.append(t)
         return valid_traces
