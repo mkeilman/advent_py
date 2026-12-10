@@ -33,6 +33,12 @@ class AdventDay(Day.Base):
     }
 
 
+    @classmethod
+    def _can_reach(cls, coord1, trace, coord2): 
+        t = cls.TRACES[trace]
+        return any([Day.Grid.add(coord1, t[i]) == coord2 for i in range(len(t))])
+
+
     def __init__(self, run_args):
         import argparse
         super(AdventDay, self).__init__(2026, 9)
@@ -42,27 +48,18 @@ class AdventDay(Day.Base):
     def print_input(self):
         for r in self.input:
             debug_print(r)
+        debug_print("")
 
 
     def run(self):
         n = 0
         self._parse()
-        #self._fill_corners()
-        self._repair()
+        self.print_input()
+        while self._repair() > 0:
+            self.print_input()
         self.print_input()
         debug_print(f"RUN {self.year} {self.day}: {n}")
         return n
-
-    # if corner traces are damaged, they can be filled in immediately
-    def _fill_corners(self):
-        if self.input[0][0] == AdventDay.DAMAGED:
-            self.input[0] = AdventDay.TRACE_BR + self.input[0][1:]
-        if self.input[0][-1] == AdventDay.DAMAGED:
-            self.input[0] = self.input[0][:-1] + AdventDay.TRACE_BL
-        if self.input[-1][0] == AdventDay.DAMAGED:
-            self.input[-1] = AdventDay.TRACE_AR + self.input[-1][1:]
-        if self.input[-1][-1] == AdventDay.DAMAGED:
-            self.input[-1] = self.input[-1][:-1] + AdventDay.TRACE_AL
 
 
     def _input_at(self, coord):
@@ -82,14 +79,34 @@ class AdventDay(Day.Base):
             # if there is only one valid trace for this position, assign it and
             # keep going
             v = self._valid_traces_at(coord)
-            debug_print(f"VALID AT {coord} {v}")
             if len(v) == 1:
-                debug_print(f"REPL AT {coord}")
                 self._set_trace_at(coord, v[0])
+                num_repairs += 1
                 continue
+
             n = self.grid.neighborhood(coord)
-            #for c in n:
-            #    pass
+            for c in n:
+
+                # if this neighbor is damaged, it gives no clues; move to the next
+                if self._input_at(c) == AdventDay.DAMAGED:
+                    continue
+
+                # if this neighbor is an obstruction, remove the traces that 
+                # can lead there
+                if self._input_at(c) == AdventDay.TRACE_OBSTRUCTION:
+                    debug_print(f"N IS OBSTR")
+                    v = [x for x in v if not AdventDay._can_reach(coord, x, c)]
+                    continue
+
+                # this neighbor is a connector; remove traces that cannot connect
+                #debug_print(f"N IS CONNECTOR")
+                #v = [x for x in v if AdventDay._can_reach(coord, x, c)]
+
+
+            debug_print(f"NEW VALID AT {coord} {v}")
+            if len(v) == 1:
+                self._set_trace_at(coord, v[0])
+                num_repairs += 1
             
         return num_repairs
 
@@ -102,10 +119,11 @@ class AdventDay(Day.Base):
     def _valid_traces_at(self, coord):
         valid_traces = []
         n = self.grid.neighborhood(coord)
+
+        # only traces that can connect to a neighbor are valid
         for t in AdventDay.TRACES:
             tc0 = Day.Grid.add(coord, AdventDay.TRACES[t][0])
             tc1 = Day.Grid.add(coord, AdventDay.TRACES[t][1])
-            debug_print(f"C {coord} N {n} T {t} TC0 {tc0} TC1 {tc1}")
             if tc0 in n and tc1 in n:
                 valid_traces.append(t)
         return valid_traces
