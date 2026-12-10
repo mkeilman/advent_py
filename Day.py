@@ -137,6 +137,12 @@ class Grid:
             g.append(r)
         return Grid(g)
 
+
+    @staticmethod
+    def add(coord1, coord2):
+        return (coord1[0] + coord2[0], coord1[1] + coord2[1])
+
+
     def __init__(self, coord_array):
         self.coord_array = coord_array
         self.flat_array = [x for y in coord_array for x in y]
