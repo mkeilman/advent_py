@@ -104,17 +104,13 @@ class AdventDay(Day.Base):
         return n
 
 
-    def _input_at(self, coord):
-        return self.input[coord[0]][coord[1]]
-
-
     def _parse(self):
         self.grid = Day.Grid.grid_of_size(len(self.input), len(self.input[0]))
         self.valid_traces = self._valid_traces()
 
  
     def _print_time(self, coord):
-        t = self._input_at(coord)
+        t = self.input_at(coord)
         if t == AdventDay.DAMAGED or t == AdventDay.TRACE_OBSTRUCTION:
             return 0
 
@@ -125,7 +121,7 @@ class AdventDay(Day.Base):
         num_repairs = 0
 
         # loop through remaining undamaged traces
-        for coord in [x for x in self.grid.flat_array if self._input_at(x) == AdventDay.DAMAGED]:
+        for coord in [x for x in self.grid.flat_array if self.input_at(x) == AdventDay.DAMAGED]:
             # if there is only one valid trace for this position, assign it and
             # keep going
             v = self._valid_traces_at(coord)
@@ -138,7 +134,7 @@ class AdventDay(Day.Base):
             n = self.grid.neighborhood(coord)
             valid_set = set(v)
             for c in n:
-                nt = self._input_at(c)
+                nt = self.input_at(c)
                 debug_print(f"  N {c} of {coord}")
                 # if this neighbor is damaged, it gives no clues; move to the next
                 if nt == AdventDay.DAMAGED:
@@ -179,8 +175,9 @@ class AdventDay(Day.Base):
 
 
     def _repair_trace_at(self, coord, trace):
-        s = self.input[coord[0]]
-        self.input[coord[0]] = s[:coord[1]] + trace + s[coord[1] + 1:]
+        self.set_input_value_at(coord, trace)
+        #s = self.input[coord[0]]
+        #self.input[coord[0]] = s[:coord[1]] + trace + s[coord[1] + 1:]
 
 
     # based purely on geometry, not trace arrangement
