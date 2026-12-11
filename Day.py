@@ -45,8 +45,8 @@ class Base:
         """
         import importlib
         return importlib.import_module(cls.py_module(year, day)).AdventDay(run_args)
-
-
+    
+    
     @classmethod
     def input_file(cls, year, day):
         return f"year_{year}/input_day_{day:02d}.txt"
@@ -90,6 +90,16 @@ class Base:
         for arg in v:
             setattr(self, arg, v[arg])
 
+    def input_at(self, coord):
+        """Returns the character in the input at the given coordinate
+        
+        Args:
+            coord (tuple): coordinate of interest
+
+        Returns (sring): the character at that coordinate
+        """
+        return self.input[coord[0]][coord[1]]
+
 
     def run(self, input):
         """Generic run method. Subclasses will override this to perform specific calculations.
@@ -118,6 +128,9 @@ class Base:
             self.input = [x.strip() for x in f.readlines()]
             return self.run()
 
+    def set_input_value_at(self, coord, val):
+        s = self.input[coord[0]]
+        self.input[coord[0]] = s[:coord[1]] + val + s[coord[1] + 1:]
 
 class Grid:
 
