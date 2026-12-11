@@ -1,7 +1,15 @@
 import Day
 from utils.debug import debug_print, debug_if
 
+import operator
+
 class AdventDay(Day.Base):
+
+    COND_SKIP_OPS = {
+        "<": operator.lt,
+        ">": operator.gt,
+        "NA": lambda x, y: False
+    }
 
     ELSE_ACC = " else acc"
 
@@ -39,41 +47,57 @@ class AdventDay(Day.Base):
         n = self._run_program()
         debug_print(f"RUN {self.year} {self.day}: {n}")
         return n
- 
 
-    # one could probably just directly execute the lines as
-    # they are essentially valid python, but let's have a modicum
-    # of opsec...
-    def _run_program(self):
+
+    def _invert_program(self):
+        pass
+
+    def _parse_line(self, line):
+        import operator
         import re
 
         leader = "acc = "
+
+        # strip fixed leading string
+        p = line[line.index(leader) + len(leader):]
+        p_vals = [int(x) for x in re.findall(r"(-?\d+)", p)]
+
+        # line is of the form "acc = acc + <val>";
+        # otherwise line is of the form "acc = <val> +/- acc"
+        add_to_acc = p.index("acc") == 0
+        acc_sign = -int("-" in p)
+
+        m = re.findall(r"([<>])", line) or ["NA"]
+
+        cond_skip_op = AdventDay.COND_SKIP_OPS.get(m[0])
+        #cond_skip_op = operator.ge if "<" in p else (operator.le if ">" in p else None)
+            
+        # at most 2 ints in the string; the 2nd one is always
+        # a conditional value
+
+        return p_vals, add_to_acc, acc_sign, cond_skip_op
+
+
+    # one could probably just directly execute the lines as
+    # they are essentially valid python, but let's have a modicum
+    # of devsec...
+    def _run_program(self, invert=False):
+        
+        import re
+        
         acc = self.init_val
         for line in self.input:
-            # strip fixed leading string
-            p = line[line.index(leader) + len(leader):]
-            p_vals = [int(x) for x in re.findall(r"(-?\d+)", p)]
-
-            # at most 2 ints in the string; the 2nd one is always
-            # a conditional value
-            if "if" in p:
+            p_vals, add_to_acc, acc_sign, cond_op = self._parse_line(line)
+            
+            if len(p_vals) > 1:
                 cond_val = p_vals[-1]
-                if "<" in p and acc >= cond_val:
-                    #debug_print(f"ACC {acc} >= {cond_val}, skip")
-                    continue
-                if ">" in p and acc <= cond_val:
-                    #debug_print(f"ACC {acc} <= {cond_val}, skip")
+                if not cond_op(acc, cond_val):
                     continue
 
-            # line is of the form "acc = acc + <val>"
-            if p.index("acc") == 0:
-                #debug_print(f"ADDING {p_vals[0]}")
+            if add_to_acc:
                 acc += p_vals[0]
-                #debug_print(f"NEW ACC {acc}")
                 continue
-
-            # line is of the form "acc = <val> +/- acc".
-            sign = -int("-" in p)
-            #debug_print(f"SETTING ACC TO {p_vals[0]} + {sign * acc}")
-            acc = p_vals[0] + sign * acc
+            
+            acc = p_vals[0] + acc_sign * acc
         return acc
+
