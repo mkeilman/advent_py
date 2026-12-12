@@ -8,6 +8,18 @@ class Room:
         self.recursive_map = recursive_map
         self.mundane_map = mundane_map
 
+        self.recursive_grid = Day.Grid.grid_of_size(len(recursive_map), len(recursive_map[0]))
+        self.mundane_grid = Day.Grid.grid_of_size(len(mundane_map), len(mundane_map[0]))
+
+
+class Warehouse:
+
+    def __init__(self):
+        self.rooms = dict()
+
+
+    def add_room(self, room):
+        self.rooms[room.name] = room
 
 
 
@@ -84,6 +96,7 @@ class AdventDay(Day.Base):
     def run(self):
         n = 0
         self._parse()
+        debug_print(f"BUILT {len(self.warehouse.rooms)} ROOMS")
         debug_print(f"RUN {self.year} {self.day}: {n}")
         return n
 
@@ -91,7 +104,7 @@ class AdventDay(Day.Base):
     def _parse(self):
         import re
 
-        self.room_map = dict()
+        self.warehouse = Warehouse()
         in_room = False
         blank_count = 0
         recursive_map = None
@@ -104,8 +117,8 @@ class AdventDay(Day.Base):
                 if in_room:
                     # now between rooms
                     if blank_count > 1:
-                        debug_print(f"ROOM {room_name} MAPS {recursive_map} {mundane_map}")
-                        self.room_map[room_name] = Room(room_name, recursive_map, mundane_map)
+                        #debug_print(f"ROOM {room_name} MAPS {recursive_map} {mundane_map}")
+                        self.warehouse.add_room(Room(room_name, recursive_map, mundane_map))
                         in_room = False
                         recursive_map = None
                         mundane_map = None
@@ -133,6 +146,8 @@ class AdventDay(Day.Base):
             if in_room:
                 blank_count = 0
                 curr_map.append(line)
-        
 
+        # last room
+        if in_room:
+            self.warehouse.add_room(Room(room_name, recursive_map, mundane_map))
  
