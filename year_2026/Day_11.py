@@ -13,6 +13,34 @@ class AdventDay(Day.Base):
 
     ELSE_ACC = " else acc"
 
+    # this is equivalent to a single equation of the form
+    # y = +/- x + b, where the intercept is discontinuous (at least 1, at most 2^<num "ifs">)
+    # the final slope is the product of all the constituant slopes.
+    #
+    # for example the first three rows translate to:
+    #     x < 460:
+    #     y = x + 48
+    #     w = 1538 - y
+    #  -> w = -x + 1490
+    #    
+    #    w > 1055
+    # -> x < 435:
+    #        v = 2109 - w
+    #     -> v = x + 619
+    #
+    #    x >= 435:
+    #        v = w
+    #     -> v = -x + 1490
+    #
+    #     x >= 460:
+    #     y = x
+    #     w = 1538 - y
+    #  -> w = -x + 1538
+    #    
+    #    w > 1055:
+    # -> x < 483
+    #    v = 2109 - w
+    # -> v = x + 561
     TEST = [
         "acc = acc + 48 if acc < 460",
         "acc = 1538 - acc",
@@ -28,7 +56,6 @@ class AdventDay(Day.Base):
         "acc = acc + -359",
     ]
 
-
     def __init__(self, run_args):
         import argparse
         super(AdventDay, self).__init__(2026, 11)
@@ -38,6 +65,13 @@ class AdventDay(Day.Base):
             help="initial accumulator value",
             default=2026,
             dest="init_val",
+        )
+        self.args_parser.add_argument(
+            "--do-invert",
+            action=argparse.BooleanOptionalAction,
+            help="inverts the program order",
+            default=False,
+            dest="do_invert",
         )
         self.add_args(run_args)
 
@@ -53,7 +87,6 @@ class AdventDay(Day.Base):
         pass
 
     def _parse_line(self, line):
-        import operator
         import re
 
         leader = "acc = "
@@ -70,7 +103,6 @@ class AdventDay(Day.Base):
         m = re.findall(r"([<>])", line) or ["NA"]
 
         cond_skip_op = AdventDay.COND_SKIP_OPS.get(m[0])
-        #cond_skip_op = operator.ge if "<" in p else (operator.le if ">" in p else None)
             
         # at most 2 ints in the string; the 2nd one is always
         # a conditional value
@@ -82,22 +114,27 @@ class AdventDay(Day.Base):
     # they are essentially valid python, but let's have a modicum
     # of devsec...
     def _run_program(self, invert=False):
-        
-        import re
-        
+        import math
         acc = self.init_val
-        for line in self.input:
+        invert_sign = 1 - 2 * int(invert)
+        cond_vals = []
+        for line in (self.input[::-1] if self.do_invert else self.input):
             p_vals, add_to_acc, acc_sign, cond_op = self._parse_line(line)
             
             if len(p_vals) > 1:
                 cond_val = p_vals[-1]
+                cond_vals.append(cond_val)
                 if not cond_op(acc, cond_val):
                     continue
 
             if add_to_acc:
-                acc += p_vals[0]
+                acc += invert_sign * p_vals[0]
                 continue
             
-            acc = p_vals[0] + acc_sign * acc
+            acc = p_vals[0] + invert_sign * acc_sign * acc
+
+        min_cond = min(cond_vals)
+        max_cond = max(cond_vals)
+        debug_print(f"COND VALS {cond_vals} N {len(cond_vals)} MAX DISCONS {math.pow(2, len(cond_vals))} MIN {min_cond} MAX {max_cond}")
         return acc
 
