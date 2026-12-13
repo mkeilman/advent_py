@@ -161,6 +161,17 @@ class Grid:
         self.flat_array = [x for y in coord_array for x in y]
         self.size = (len(self.coord_array), len(self.coord_array[0]))
         self.coord_neighborhoods = {x:self.neighborhood(x) for x in self.flat_array}
+        self.cols = self._cols()
+
+
+    def _cols(self):
+        cols = []
+        for i in range(self.size[1]):
+            c = []
+            for j in range(self.size[0]):
+                c.append((j, i))
+            cols.append(c)
+        return cols
 
 
     def circle(self, center, radius):
