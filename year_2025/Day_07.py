@@ -10,10 +10,10 @@ class AdventDay(Day.Base):
         ".......S.......",
         "...............",
         ".......^.......",
-        #"...............",
-        #"......^.^......",
-        #"...............",
-        #".....^.^.^.....",
+        "...............",
+        "......^.^......",
+        "...............",
+        ".....^.^.^.....",
         #"...............",
         #"....^.^...^....",
         #"...............",
@@ -36,8 +36,17 @@ class AdventDay(Day.Base):
         super(AdventDay, self).__init__(2025, 7)
         self.add_args(run_args)
 
+    def new_balance(self, balance, payment, yearly_rate, payment_day, days_in_month):
+        import math
+        assert days_in_month >= payment_day
+        # get the daily rate
+        q = (1.0 + yearly_rate / 365.0)
+        #debug_print(f"Q {q} POW {payment_day}: {math.pow(q, payment_day)}; POW {days_in_month - payment_day}: {math.pow(q, (days_in_month - payment_day))}")
+        return (balance * math.pow(q, payment_day) - payment) * math.pow(q, (days_in_month - payment_day));
 
     def run(self):
+        debug_print(f"{self.new_balance(100000, 200, 0.0365, 30, 30)}")
+        return 0
         n = 0
         self.entry_pos = self._token_pos(AdventDay.ENTRY)
         self.splitter_pos = self._token_positions(AdventDay.SPLITTER)
@@ -90,8 +99,8 @@ class AdventDay(Day.Base):
             next_beam_pos = []
             next_row = row + 1
             nb_set = set()
-            #for pos in curr_beam_pos:
-            for pos in cb_set:
+            for pos in curr_beam_pos:
+            #for pos in cb_set:
                 num_entries = d.get(pos) or 1
                 debug_print(f"POS {pos} NUM ENTRIES {num_entries}")
                 col = pos[1]
@@ -100,10 +109,10 @@ class AdventDay(Day.Base):
                 right = (next_row, col + 1)
                 for p in (left, center, right):
                     _update_pos_dict(d, p, num=num_entries)
-                #debug_print(f"POS {pos} LEFT {left} BELOW {center} RIGHT {right}")
+                debug_print(f"POS {pos} LEFT {left} BELOW {center} RIGHT {right}")
                 if center in self.splitter_pos:
-                    #n += 1
-                    n += num_entries
+                    n += 1
+                    #n += num_entries
                     next_beam_pos.extend([left, right])
                     nb_set = nb_set | set([left, right])
                 else:
