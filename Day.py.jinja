@@ -15,6 +15,10 @@ class AdventDay(Day.Base):
 
     def run(self):
         n = 0
+        self._parse()
         debug_print(f"RUN {self.year} {self.day}: {n}")
         return n
- 
+
+
+    def _parse(self):
+        pass
