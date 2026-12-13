@@ -10,7 +10,7 @@ class MemorySpace:
 
     def __init__(self, v, size, num_bytes):
         self.size = size
-        self.grid = Day.Grid.grid_of_size(size, size)
+        self.grid = Grid.grid_of_size(size, size)
         self.byte_coords = self._byte_coords(v)
         n = num_bytes if num_bytes >= 0 else len(self.byte_coords)
         self.bytes = [(x[0], x[1]) for x in self.byte_coords[:n]]

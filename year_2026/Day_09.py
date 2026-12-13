@@ -68,7 +68,7 @@ class AdventDay(Day.Base):
         if trace == AdventDay.DAMAGED:
             return coord2 in self.grid.neighborhood(coord1)
         t = AdventDay.TRACES[trace]["connections"]
-        return any([Day.Grid.add(coord1, t[i]) == coord2 for i in range(len(t))])
+        return any([Grid.add(coord1, t[i]) == coord2 for i in range(len(t))])
 
 
     def __init__(self, run_args):
@@ -105,7 +105,7 @@ class AdventDay(Day.Base):
 
 
     def _parse(self):
-        self.grid = Day.Grid.grid_of_size(len(self.input), len(self.input[0]))
+        self.grid = Grid.grid_of_size(len(self.input), len(self.input[0]))
         self.valid_traces = self._valid_traces()
 
  
@@ -187,8 +187,8 @@ class AdventDay(Day.Base):
 
         # only traces that can connect to a neighbor are valid
         for t in AdventDay.TRACES:
-            tc0 = Day.Grid.add(coord, AdventDay.TRACES[t]["connections"][0])
-            tc1 = Day.Grid.add(coord, AdventDay.TRACES[t]["connections"][1])
+            tc0 = Grid.add(coord, AdventDay.TRACES[t]["connections"][0])
+            tc1 = Grid.add(coord, AdventDay.TRACES[t]["connections"][1])
             if tc0 in n and tc1 in n:
                 valid_traces.append(t)
         return valid_traces

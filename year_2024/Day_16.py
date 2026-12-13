@@ -31,7 +31,7 @@ class Maze:
 
     def __init__(self, grid):
         self.grid = grid
-        self.coord_grid = Day.Grid.grid_of_size(len(self.grid), len(self.grid[0]))
+        self.coord_grid = Grid.grid_of_size(len(self.grid), len(self.grid[0]))
         self.walls = self._walls()
         self.start = self._token_pos(Maze.START)
         self.start_dir = (0, 1)

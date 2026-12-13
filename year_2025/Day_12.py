@@ -88,7 +88,7 @@ class Region:
 
     def __init__(self, size, shape_prototypes, required_shapes):
         self.size = size
-        self.grid = Day.Grid.grid_of_size(*self.size)
+        self.grid = Grid.grid_of_size(*self.size)
         self.area = size[0] * size[1]
         self.shape_prototypes = shape_prototypes
         self.required_shapes = required_shapes

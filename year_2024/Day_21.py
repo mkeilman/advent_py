@@ -25,7 +25,7 @@ class Keypad:
     def __init__(self, init_key="A", activation_key="A", invalid_key=" ", layout=None):
         self.layout = layout or Keypad.layout
         self.size = (len(self.layout), len(self.layout[0]))
-        self.grid = Day.Grid.grid_of_size(*self.size)
+        self.grid = Grid.grid_of_size(*self.size)
         self.init_key = init_key
         self.activation_key = activation_key
         self.invalid_key = invalid_key

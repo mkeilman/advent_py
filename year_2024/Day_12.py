@@ -48,8 +48,8 @@ class Region:
 
 class Plot:
     def __init__(self, grid, exclude=None, offset=(0,0)):
-        #self.grid = Day.Grid(grid)
-        self.grid = Day.Grid.grid_of_size(len(grid), len(grid[0]))
+        #self.grid = Grid(grid)
+        self.grid = Grid.grid_of_size(len(grid), len(grid[0]))
         self.plants = set()
         #for r in self.grid.coord_array:
         for r in grid:
@@ -152,7 +152,7 @@ class Plot:
         x = [x[0] for x in region]
         y = [x[1] for x in region]
 
-        #for i, r in enumerate(Day.Grid.neighborhoods):
+        #for i, r in enumerate(Grid.neighborhoods):
         #    c = (x, y)[i]
         #    for f in (min, max):
         #        for p in [p for p in region if p[i] == f(c)]:

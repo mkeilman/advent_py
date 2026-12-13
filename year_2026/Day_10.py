@@ -14,7 +14,7 @@ class Robot:
         self.pos = initial_pos
 
     def move_robot(self, move):
-        self.pos = Day.Grid.add(self.pos, Robot.MOVES[move])
+        self.pos = Grid.add(self.pos, Robot.MOVES[move])
 
 
 class Region:
@@ -26,7 +26,7 @@ class Region:
 
     def __init__(self, input):
         self.input = input
-        self.grid = Day.Grid.grid_of_size(len(self.input), len(self.input[0]))
+        self.grid = Grid.grid_of_size(len(self.input), len(self.input[0]))
 
         # shelters and crystals are fixed
         self.shelters = [x for x in self.grid.flat_array if self._input_at(x) == Region.SHELTER]

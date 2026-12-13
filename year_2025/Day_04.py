@@ -35,7 +35,7 @@ class AdventDay(Day.Base):
 
     def run(self):
         n = 0
-        self.grid = Day.Grid.grid_of_size(len(self.input[0]), len(self.input))
+        self.grid = Grid.grid_of_size(len(self.input[0]), len(self.input))
         b = self._accessable_bales()
         if not self.count_removed_bales:
             return len(b)

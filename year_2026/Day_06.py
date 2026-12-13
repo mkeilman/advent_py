@@ -34,7 +34,7 @@ class LightGrid:
         for n in self.nodes:
             self.connections[n].sort(key=len)
 
-        #self.grid = Day.Grid.grid_of_size(self.size(), self.size())
+        #self.grid = Grid.grid_of_size(self.size(), self.size())
 
         # corners have 2 connections
         self.corners = [x for x in self.nodes if len(self.connections[x]) == 2]

@@ -132,6 +132,6 @@ class AdventDay(Day.Base):
 
 
     def _parse(self):
-        self.grid = Day.Grid.grid_of_size(len(self.input), len(self.input[0]))
+        self.grid = Grid.grid_of_size(len(self.input), len(self.input[0]))
         #debug_print(f"GRID {self.grid.size}")
         self.trees = [x for x in self.grid.flat_array if self.input[x[0]][x[1]] == AdventDay.TREE]
