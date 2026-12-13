@@ -1,5 +1,6 @@
 import re
 import Day
+from Grid import Grid
 from utils.debug import debug_print
 
 class Keypad:

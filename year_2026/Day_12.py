@@ -1,4 +1,5 @@
-import Day, Grid
+import Day
+from Grid import Grid
 from utils.debug import debug_print, debug_if
 
 class Room:

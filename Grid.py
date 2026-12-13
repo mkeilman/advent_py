@@ -1,4 +1,4 @@
-class Grid:
+class Base:
 
     neighborhoods = {
         "col": ((0, -1), (0, 1)),
@@ -131,3 +131,8 @@ class Grid:
             if self.contains(q):
                 n.append(q)
         return n
+
+
+class Grid(Base):
+    pass
+
