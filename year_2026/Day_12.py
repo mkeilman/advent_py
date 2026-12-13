@@ -3,7 +3,17 @@ from utils.debug import debug_print, debug_if
 
 class Room:
 
+    FLOOR = "."
+    WALL = "#"
+
+    TOP = "_top"
+    RIGHT = "_right"
+    BOTTOM = "_bottom"
+    LEFT = "_left"
+
     def __init__(self, name, recursive_map, mundane_map):
+        import itertools
+
         self.name = name
         self.recursive_map = recursive_map
         self.mundane_map = mundane_map
@@ -11,8 +21,64 @@ class Room:
         self.recursive_grid = Day.Grid.grid_of_size(len(recursive_map), len(recursive_map[0]))
         self.mundane_grid = Day.Grid.grid_of_size(len(mundane_map), len(mundane_map[0]))
 
+        # doors always in the middle of a perimeter  wall
+        self.doors = {
+            Room.TOP: (0, (self.mundane_grid.size[1] - 1) // 2),
+            Room.RIGHT: ((self.mundane_grid.size[0] - 1) // 2, self.mundane_grid.size[1] - 1),
+            Room.BOTTOM: (self.mundane_grid.size[0] - 1, (self.mundane_grid.size[1] - 1) // 2 ),
+            Room.LEFT: ((self.mundane_grid.size[0] - 1) // 2, 0),
+        }
+
+        self.door_paths = dict()
+        for pair in itertools.combinations(self.doors.keys(), 2):
+            self.door_paths[pair] = self._door_path(pair)
+
+        p = self._path(self.doors[Room.TOP], self.doors[Room.RIGHT])
+        debug_print(f"T-R {p}")
+
+
+    def _door_path(self, door_pair):
+        start = door_pair[0]
+        end = door_pair[1]
+        if start == end:
+            return []
+
+        pos = start
+        path = [pos]
+
+
+    def _floor_neighbors(self, pos):
+        return [x for x in self.mundane_grid.neighborhood(pos) if self.mundane_map[x[0]][x[1]] == Room.FLOOR]
+
+
+    def _path(self, start, end, p=None, depth=0):
+        if start == end:
+            return []
+
+        if p is None:
+            p = []
+
+        p.append(start)
+        n = [x for x in self._floor_neighbors(start) if x not in p]
+        if end in n:
+            p.append(n)
+            p.append(end)
+            return p
+    
+        for next in n:
+            p.extend(self._path(next, end, p, depth=depth+1))
+            if end in p:
+                return p
+
+        return p
+
 
 class Warehouse:
+
+    MAIN_ROOM_NAME = "T"
+
+    MODE_MUNDANE = "mundane"
+    MODE_RECURSIVE = "recursive"
 
     def __init__(self):
         self.rooms = dict()
@@ -20,6 +86,14 @@ class Warehouse:
 
     def add_room(self, room):
         self.rooms[room.name] = room
+
+
+    def deploy(self, mode=MODE_RECURSIVE, recursion_depth=1):
+        pass
+
+
+    def main_room(self):
+        return self.rooms.get(Warehouse.MAIN_ROOM_NAME)
 
 
 
