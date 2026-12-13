@@ -167,7 +167,7 @@ class Maze:
 
     def __init__(self, grid):
         self.grid = grid
-        self.coord_grid = Day.Grid.grid_of_size(len(self.grid), len(self.grid[0]))
+        self.coord_grid = Grid.grid_of_size(len(self.grid), len(self.grid[0]))
         self.walls = self._walls()
         self.start = self._token_pos(Maze.START)
         self.end = self._token_pos(Maze.END)
@@ -604,9 +604,9 @@ RUN 2025 3: 3031110778619
  87991841555259 ?
 343655139047405 ?
 145163842497011 ?
-144712961105841 ?
-144712961105841
-144712961105841
+144712961105841 too low
+328235427507618
+254150372875007
 
 
 2025 6
