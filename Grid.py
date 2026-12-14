@@ -8,13 +8,18 @@ class Base:
 
     @staticmethod
     def grid_of_size(num_rows, num_cols):
+        return Grid(Grid.coords_of_size(num_rows, num_cols))
+
+
+    @staticmethod
+    def coords_of_size(num_rows, num_cols):
         g = []
         for i in range(num_rows):
             r = []
             for j in range(num_cols):
                 r.append((i, j))
             g.append(r)
-        return Grid(g)
+        return g
 
 
     @staticmethod
@@ -135,4 +140,42 @@ class Base:
 
 class Grid(Base):
     pass
+
+
+class MazeGrid(Grid):
+
+    def __init__(self, maze_strings, floor_token=None, wall_token=None):
+         self.map_strings = maze_strings
+         self.floor_token = floor_token or "."
+         self.wall_token = wall_token or "#"
+         super().__init__(Grid.coords_of_size(len(maze_strings), len(maze_strings[0])))
+
+
+    def is_floor(self, coord):
+            return self.token_at(coord) == self.floor_token
+    
+        
+    def is_wall(self, coord):
+        return self.token_at(coord) == self.wall_token
+
+
+    def reachable_neighbors(self, coord, already_reached=None):
+        r = already_reached or []
+        return [
+            x for x in self.neighborhood(coord) if self.is_floor(x) and x not in r
+        ]
+
+    
+    def token_at(self, coord):
+        """Returns the character in the input at the given coordinate
+        
+        Args:
+            coord (tuple): coordinate of interest
+
+        Returns (sring): the character at that coordinate
+        """
+        return self.maze_strings[coord[0]][coord[1]]
+
+
+    
 

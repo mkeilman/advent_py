@@ -1,5 +1,5 @@
 import Day
-from Grid import Grid
+from Grid import Grid, MazeGrid
 from utils.debug import debug_print, debug_if
 
 class Room:
@@ -19,8 +19,11 @@ class Room:
         self.recursive_map = recursive_map
         self.mundane_map = mundane_map
 
-        self.recursive_grid = Grid.grid_of_size(len(recursive_map), len(recursive_map[0]))
-        self.mundane_grid = Grid.grid_of_size(len(mundane_map), len(mundane_map[0]))
+        #self.recursive_grid = Grid.grid_of_size(len(recursive_map), len(recursive_map[0]))
+        #self.mundane_grid = Grid.grid_of_size(len(mundane_map), len(mundane_map[0]))
+
+        self.recursive_grid = MazeGrid(recursive_map)
+        self.mundane_grid = MazeGrid(mundane_map)
 
         # doors always in the middle of a perimeter  wall
         self.doors = {
