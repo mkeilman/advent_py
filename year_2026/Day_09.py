@@ -1,4 +1,5 @@
 import Day
+from Grid import Grid
 from utils.debug import debug_print, debug_if
 
 class AdventDay(Day.Base):
@@ -21,6 +22,19 @@ class AdventDay(Day.Base):
         "L..7..",
         "F.....",
         "L-J#LJ",
+    ]
+
+    TEST_LARGE = [
+        "..........",
+        ".|.F..|...",
+        "..|....-..",
+        "...L.F-..J",
+        "L...#...-.",
+        ".....-...|",
+        "..7#L..|..",
+        "|.........",
+        "..||..-.-.",
+        "..........",
     ]
 
     TRACE_OBSTRUCTION = "#"
@@ -87,18 +101,17 @@ class AdventDay(Day.Base):
         from utils import mathutils
 
         n = 0
-        #self.input = AdventDay.TEST_SOLVED
+        #self.input = AdventDay.TEST_LARGE
         self._parse()
         #self.print_input()
         r = self._repair()
         debug_print(f"MADE {r} REPAIRS")
-        self.print_input()
+        #self.print_input()
         while r > 0:
             r = self._repair()
             debug_print(f"MADE {r} REPAIRS")
-            self.print_input()
-        self.print_input()
-        debug_print(f"DONE")
+            #self.print_input()
+        #self.print_input()
         n = mathutils.sum([self._print_time(x) for x in self.grid.flat_array])
         debug_print(f"RUN {self.year} {self.day}: {n}")
         return n
@@ -125,7 +138,7 @@ class AdventDay(Day.Base):
             # if there is only one valid trace for this position, assign it and
             # keep going
             v = self._valid_traces_at(coord)
-            debug_print(f"CHECK {coord}: {v}")
+            #debug_print(f"CHECK {coord}: {v}")
             if len(v) == 1:
                 self._repair_trace_at(coord, v[0])
                 num_repairs += 1
@@ -133,9 +146,11 @@ class AdventDay(Day.Base):
 
             n = self.grid.neighborhood(coord)
             valid_set = set(v)
+            all_n_sets = []  #set(v)
+            all_k_sets = []
             for c in n:
                 nt = self.input_at(c)
-                debug_print(f"  N {c} of {coord}")
+                #debug_print(f"  N {c} of {coord}")
                 # if this neighbor is damaged, it gives no clues; move to the next
                 if nt == AdventDay.DAMAGED:
                     #debug_print(f"N {c} OF {coord} IS DAMAGED")
@@ -150,18 +165,48 @@ class AdventDay(Day.Base):
 
                 n_set = set()
                 # this neighbor is a connector; traces must be able to connect to this coord
-                # AND go the other way
-                debug_print(f" N {c} of {coord} IS CONNECTOR: {nt}")
+                # AND go the other way -- OR this coord can connect to the neighbor but 
+                # the neighbor cannot connect back (???)
+
+                # if this neighbor cannot connect, treat it like an obsteuction
+                if not self._can_reach(c, nt, coord):
+                    v = [x for x in v if not self._can_reach(coord, x, c)]
+                    continue
+                #debug_print(f" N {c} of {coord} IS CONNECTOR: {nt}; CHECK VALIDS {valid_set}")
                 #v = [x for x in v if not self._can_reach(coord, x, c) or not self._can_reach(c, x, coord)]
-                for t in v:
-                    if self._can_reach(coord, t, c) and self._can_reach(c, nt, coord):
-                        debug_print(f" {c} {nt} <-> {t} {coord}")
-                        n_set.add(t)
+                #for t in v:
+                k_set = set()
+                for t in valid_set:
+                    # if this coord cannot connect to this neighbor via this trace,
+                    # the trace could still be valid
+                    if not self._can_reach(coord, t, c):
+                        #debug_print(f"{coord} {t} CANNOT REACH {c}, KEEP")
+                        #n_set.add(t)
+                        k_set.add(t)
+                    # otherwise, the trace is valid if we can go both directions
+                    else:
+                        if self._can_reach(c, nt, coord):
+                            #debug_print(f" {c} {nt} <-> {t} {coord}")
+                            n_set.add(t)
+                    #debug_print(f"N SET AT {coord} NOW {n_set}")
+                    #debug_print(f"K SET AT {coord} NOW {k_set}")
+                if n_set:
+                    #all_n_sets = all_n_sets.intersection(n_set)
+                    all_n_sets.append(n_set)
+                if k_set:
+                    all_k_sets.append(k_set)
+                #debug_print(f"N SET AT {coord} {n_set}; K SET {k_set}; ALL N {all_n_sets}; ALL K {all_k_sets}")
+                #debug_print(f"{coord}; ALL N {all_n_sets}; ALL K {all_k_sets}")
+                    #if self._can_reach(coord, t, c) and self._can_reach(c, nt, coord):
+                    #    debug_print(f" {c} {nt} <-> {t} {coord}")
+                    #    n_set.add(t)
+                    #if v_set:
+                    #    n_set = n_set.intersection(v_set) if n_set else set(v_set)
 
                 if n_set:
                     valid_set = valid_set.intersection(n_set)
-
-            debug_print(f"NEW VALID AT {coord} {v} VS SET {valid_set}")
+            #debug_print(f"{coord}; ALL N {all_n_sets}; ALL K {all_k_sets}")
+            #debug_print(f"NEW VALID AT {coord} {v} VS SET {valid_set}")
             if len(v) == 1:
                 self._repair_trace_at(coord, v[0])
                 num_repairs += 1
@@ -175,9 +220,8 @@ class AdventDay(Day.Base):
 
 
     def _repair_trace_at(self, coord, trace):
+        #debug_print(f"SETTING {coord} TO {trace}")
         self.set_input_value_at(coord, trace)
-        #s = self.input[coord[0]]
-        #self.input[coord[0]] = s[:coord[1]] + trace + s[coord[1] + 1:]
 
 
     # based purely on geometry, not trace arrangement
