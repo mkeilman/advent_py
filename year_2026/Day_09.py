@@ -160,26 +160,18 @@ class AdventDay(Day.Base):
                     v = [x for x in v if not self._can_reach(coord, x, c)]
                     continue
 
-                n_set = set()
+                #n_set = set()
+                n_set = {t for t in valid_set if self._can_reach(coord, t, c)}
                 # this neighbor is a connector; traces must be able to connect to this coord
                 # AND go the other way -- OR this coord can connect to the neighbor but 
                 # the neighbor cannot connect back (???)
 
                 #debug_print(f" N {c} of {coord} IS CONNECTOR: {nt}; CHECK VALIDS {valid_set}")
-                k_set = set()
-                for t in valid_set:
+                #for t in valid_set:
                     # if this coord cannot connect to this neighbor via this trace,
                     # the trace could still be valid
-                    if self._can_reach(coord, t, c):
-                        n_set.add(t)
-                    #if not self._can_reach(coord, t, c):
-                        #debug_print(f"{coord} {t} CANNOT REACH {c}, KEEP")
-                        #n_set.add(t)
-                        #k_set.add(t)
-                    # otherwise, the trace is valid if we can go both directions
-                    #else:
-                    #    if self._can_reach(c, nt, coord):
-                    #        n_set.add(t)
+                #    if self._can_reach(coord, t, c):
+                #        n_set.add(t)
 
                 if n_set:
                     valid_set = valid_set.intersection(n_set)
