@@ -113,10 +113,54 @@ class AdventDay(Day.Base):
             #self.print_input()
         self.print_input()
         n = mathutils.sum([self._print_time(x) for x in self.grid.flat_array])
+
+        self._follow_circuit()
         debug_print(f"RUN {self.year} {self.day}: {n}")
         return n
 
 
+    def _follow_circuit(self):
+
+        # may need a few tries
+        b = self.input[:]
+        num_repairs = 0
+
+        # start at the top left corner
+        start = self.grid.corners[0]
+        prev = start
+        circuit = [start]
+
+        debug_print(f"START AT {start}")
+
+        # start following - pick a direction
+        next = None
+        #debug_print(f"PREV {prev} NEXT {next}")
+
+        # breaker
+        i = 1
+        while next != start:
+            prev = circuit[-1]
+            next = [x for x in self._reachable_neighbors(prev) if x not in circuit][0]
+            
+            debug_print(f"PREV {prev} NEXT {next} C {circuit}")
+            nt = self.input_at(next)
+            if nt == AdventDay.DAMAGED:
+                v = [x for x in self._valid_traces_at(next) if self._can_reach(next, x, prev)]
+                n = self._reachable_neighbors(next)
+                debug_print(f"CHECK {v}")
+                # repair if possible
+                break
+                #continue
+            # onward
+            circuit.append(next)
+            
+            #debug_print(f"PREV {prev} NEXT {next}")
+
+
+    def _neighbors_with_traces(self, coord):
+        return [x for x in self.grid.neighborhood(coord) if self.input_at(x) in AdventDay.TRACES]
+
+    
     def _parse(self):
         self.grid = Grid.grid_of_size(len(self.input), len(self.input[0]))
         self.valid_traces = self._valid_traces()
@@ -130,6 +174,11 @@ class AdventDay(Day.Base):
         return AdventDay.TRACES[t]["time"] * (1 + coord[0] + 1000 * coord[1])
 
 
+    def _reachable_neighbors(self, coord):
+        t = self.input_at(coord)
+        return [x for x in self.grid.neighborhood(coord) if self._can_reach(coord, t, x)]
+
+    
     def _repair(self):
         num_repairs = 0
 
