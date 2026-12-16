@@ -111,7 +111,7 @@ class AdventDay(Day.Base):
             r = self._repair()
             debug_print(f"MADE {r} REPAIRS")
             #self.print_input()
-        #self.print_input()
+        self.print_input()
         n = mathutils.sum([self._print_time(x) for x in self.grid.flat_array])
         debug_print(f"RUN {self.year} {self.day}: {n}")
         return n
@@ -135,10 +135,11 @@ class AdventDay(Day.Base):
 
         # loop through remaining undamaged traces
         for coord in [x for x in self.grid.flat_array if self.input_at(x) == AdventDay.DAMAGED]:
-            # if there is only one valid trace for this position, assign it and
-            # keep going
+            
             v = self._valid_traces_at(coord)
 
+            # if there is only one valid trace for this position, assign it and
+            # keep going
             if len(v) == 1:
                 self._repair_trace_at(coord, v[0])
                 num_repairs += 1
