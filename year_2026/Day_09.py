@@ -146,12 +146,10 @@ class AdventDay(Day.Base):
                 continue
 
             n = self.grid.neighborhood(coord)
-            for c in n:
-                nt = self.input_at(c)
 
-                # if this neighbor is damaged, it gives no clues; move to the next
-                if nt == AdventDay.DAMAGED:
-                    continue
+            # skip damaged neighbors, which provide no information
+            for c in [x for x in n if self.input_at(x) != AdventDay.DAMAGED]:
+                nt = self.input_at(c)
 
                 # if this neighbor is an obstruction, or has a trace that
                 # cannot connect here, remove the traces that 
