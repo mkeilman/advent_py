@@ -160,30 +160,23 @@ class AdventDay(Day.Base):
                     v = [x for x in v if not self._can_reach(coord, x, c)]
                     continue
 
-                #n_set = set()
-                n_set = {t for t in valid_set if self._can_reach(coord, t, c)}
-                # this neighbor is a connector; traces must be able to connect to this coord
-                # AND go the other way -- OR this coord can connect to the neighbor but 
-                # the neighbor cannot connect back (???)
+                # the remaining traces are valid if they go other ways
+                #n_set = {t for t in valid_set if self._can_reach(coord, t, c)}
+                v = [t for t in v if self._can_reach(coord, t, c)]
 
-                #debug_print(f" N {c} of {coord} IS CONNECTOR: {nt}; CHECK VALIDS {valid_set}")
-                #for t in valid_set:
-                    # if this coord cannot connect to this neighbor via this trace,
-                    # the trace could still be valid
-                #    if self._can_reach(coord, t, c):
-                #        n_set.add(t)
-
-                if n_set:
-                    valid_set = valid_set.intersection(n_set)
+                #if n_set:
+                #    valid_set = valid_set.intersection(n_set)
 
             if len(v) == 1:
+                #debug_print(f"REPAIT V")
                 self._repair_trace_at(coord, v[0])
                 num_repairs += 1
                 continue
 
-            if len(valid_set) == 1:
-                self._repair_trace_at(coord, list(valid_set)[0])
-                num_repairs += 1
+            #if len(valid_set) == 1:
+            #    debug_print(f"REPAIT VALID_SET")
+            #    self._repair_trace_at(coord, list(valid_set)[0])
+            #    num_repairs += 1
             
         return num_repairs
 
