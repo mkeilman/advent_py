@@ -146,20 +146,17 @@ class AdventDay(Day.Base):
 
             n = self.grid.neighborhood(coord)
             valid_set = set(v)
-            all_n_sets = []  #set(v)
-            all_k_sets = []
             for c in n:
                 nt = self.input_at(c)
-                #debug_print(f"  N {c} of {coord}")
+
                 # if this neighbor is damaged, it gives no clues; move to the next
                 if nt == AdventDay.DAMAGED:
-                    #debug_print(f"N {c} OF {coord} IS DAMAGED")
                     continue
 
-                # if this neighbor is an obstruction, remove the traces that 
+                # if this neighbor is an obstruction, or has a trace that
+                # cannot connect here, remove the traces that 
                 # can lead there
-                if nt == AdventDay.TRACE_OBSTRUCTION:
-                    #debug_print(f"N {c} OF {coord} IS OBSTR")
+                if nt == AdventDay.TRACE_OBSTRUCTION or not self._can_reach(c, nt, coord):
                     v = [x for x in v if not self._can_reach(coord, x, c)]
                     continue
 
@@ -168,45 +165,25 @@ class AdventDay(Day.Base):
                 # AND go the other way -- OR this coord can connect to the neighbor but 
                 # the neighbor cannot connect back (???)
 
-                # if this neighbor cannot connect, treat it like an obsteuction
-                if not self._can_reach(c, nt, coord):
-                    v = [x for x in v if not self._can_reach(coord, x, c)]
-                    continue
                 #debug_print(f" N {c} of {coord} IS CONNECTOR: {nt}; CHECK VALIDS {valid_set}")
-                #v = [x for x in v if not self._can_reach(coord, x, c) or not self._can_reach(c, x, coord)]
-                #for t in v:
                 k_set = set()
                 for t in valid_set:
                     # if this coord cannot connect to this neighbor via this trace,
                     # the trace could still be valid
-                    if not self._can_reach(coord, t, c):
+                    if self._can_reach(coord, t, c):
+                        n_set.add(t)
+                    #if not self._can_reach(coord, t, c):
                         #debug_print(f"{coord} {t} CANNOT REACH {c}, KEEP")
                         #n_set.add(t)
-                        k_set.add(t)
+                        #k_set.add(t)
                     # otherwise, the trace is valid if we can go both directions
-                    else:
-                        if self._can_reach(c, nt, coord):
-                            #debug_print(f" {c} {nt} <-> {t} {coord}")
-                            n_set.add(t)
-                    #debug_print(f"N SET AT {coord} NOW {n_set}")
-                    #debug_print(f"K SET AT {coord} NOW {k_set}")
-                if n_set:
-                    #all_n_sets = all_n_sets.intersection(n_set)
-                    all_n_sets.append(n_set)
-                if k_set:
-                    all_k_sets.append(k_set)
-                #debug_print(f"N SET AT {coord} {n_set}; K SET {k_set}; ALL N {all_n_sets}; ALL K {all_k_sets}")
-                #debug_print(f"{coord}; ALL N {all_n_sets}; ALL K {all_k_sets}")
-                    #if self._can_reach(coord, t, c) and self._can_reach(c, nt, coord):
-                    #    debug_print(f" {c} {nt} <-> {t} {coord}")
-                    #    n_set.add(t)
-                    #if v_set:
-                    #    n_set = n_set.intersection(v_set) if n_set else set(v_set)
+                    #else:
+                    #    if self._can_reach(c, nt, coord):
+                    #        n_set.add(t)
 
                 if n_set:
                     valid_set = valid_set.intersection(n_set)
-            #debug_print(f"{coord}; ALL N {all_n_sets}; ALL K {all_k_sets}")
-            #debug_print(f"NEW VALID AT {coord} {v} VS SET {valid_set}")
+
             if len(v) == 1:
                 self._repair_trace_at(coord, v[0])
                 num_repairs += 1
@@ -220,7 +197,6 @@ class AdventDay(Day.Base):
 
 
     def _repair_trace_at(self, coord, trace):
-        #debug_print(f"SETTING {coord} TO {trace}")
         self.set_input_value_at(coord, trace)
 
 
