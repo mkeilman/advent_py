@@ -138,14 +138,13 @@ class AdventDay(Day.Base):
             # if there is only one valid trace for this position, assign it and
             # keep going
             v = self._valid_traces_at(coord)
-            #debug_print(f"CHECK {coord}: {v}")
+
             if len(v) == 1:
                 self._repair_trace_at(coord, v[0])
                 num_repairs += 1
                 continue
 
             n = self.grid.neighborhood(coord)
-            valid_set = set(v)
             for c in n:
                 nt = self.input_at(c)
 
@@ -161,22 +160,12 @@ class AdventDay(Day.Base):
                     continue
 
                 # the remaining traces are valid if they go other ways
-                #n_set = {t for t in valid_set if self._can_reach(coord, t, c)}
                 v = [t for t in v if self._can_reach(coord, t, c)]
 
-                #if n_set:
-                #    valid_set = valid_set.intersection(n_set)
-
             if len(v) == 1:
-                #debug_print(f"REPAIT V")
                 self._repair_trace_at(coord, v[0])
                 num_repairs += 1
                 continue
-
-            #if len(valid_set) == 1:
-            #    debug_print(f"REPAIT VALID_SET")
-            #    self._repair_trace_at(coord, list(valid_set)[0])
-            #    num_repairs += 1
             
         return num_repairs
 
