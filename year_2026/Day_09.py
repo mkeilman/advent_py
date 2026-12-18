@@ -152,16 +152,14 @@ class AdventDay(Day.Base):
         return flipped
 
 
-    #def _follow_circuit(self, board=None, curr_circuit=None, depth=0):
     def _follow_circuit(self):
 
-        #b = self.input[:] if board is None else board
         num_repairs = 0
 
         # start at the top left corner
         start = self.grid.corners[0]
 
-        circuit = [start] #if curr_circuit is None else curr_circuit
+        circuit = [start]
 
         #debug_print(f"START AT {start}")
 
@@ -170,36 +168,95 @@ class AdventDay(Day.Base):
 
         # breaker
         i = 1
-        max = 15
+        max = 25
+
+        trace_log = dict()
+        trace_log[start] = {
+            "v": [self.input_at(start)],
+            "v_index": 0,
+            "n_index": 0,
+        }
         while next != start and i < max:
-            prev = circuit[-1]
-            n = [x for x in self._reachable_neighbors(prev) if x not in circuit]
-            #debug_print(f"CAN GO FROM {prev} TO {n}")
+            #prev = circuit[-1]
+            prev = list(trace_log.keys())[-1]
+            #v_index = trace_log.get(prev, {}).get("v_index", 0)
+            v_index = trace_log[prev]["v_index"]
+            #n = [x for x in self._reachable_neighbors(prev) if x not in circuit]
+            n = [x for x in self._reachable_neighbors(prev) if x not in trace_log.keys()]
+            trace_log[prev]["n"] = n
+            if "n_index" not in trace_log[prev]:
+                trace_log[prev]["n_index"] = 0
+            n_index = trace_log[prev]["n_index"]
 
-            # doesn't matter which way since it's a loop (???)
-            next = n[0]
+            if n:
+                debug_print(f"CAN GO FROM {prev} TO {n}")
+
+            # cannot continue circuit from the previous coord -
+            # go back until we have another choice
+            if not n:
+                debug_print(f"NO PATH FROM {prev}")
+                has_path = False
+                #while circuit and not has_path:
+                while not has_path:
+                    debug_print(f"DELETING {prev}")
+                    # undo repair?
+                    #if len(trace_log[prev]["v"]) == 1:
+                    #    self._repair_trace_at(prev, AdventDay.DAMAGED)
+                    del trace_log[prev]
+                    #circuit.pop()
+                    self.print_input()
+                    #prev = circuit[-1]
+                    prev = list(trace_log.keys())[-1]
+                    t = trace_log[prev]
+                    if len(t["v"]) > 1:
+                        self._repair_trace_at(prev, AdventDay.DAMAGED)
+                    j = t["v_index"]
+                    if j < len(t["v"]) - 1:
+                        j += 1
+                        t["v_index"] = j
+                        v_index = j
+                        debug_print(f"TRY AGAIN AT {prev} VINDEX {v_index}: {t['v'][j]}")
+                        has_path = True
+                    else:
+                        # no more valid traces to try, select a different neighbor
+                        pass
+                if has_path:
+                    continue
+                else:
+                    # no circuit
+                    debug_print(f"NO CIRCUIT POSSIBLE!")
+                    return
             
-            debug_print(f"PREV {prev} NEXT {next} C {circuit}")
+            #next = n[0]
+            next = n[n_index]
+            
+            #debug_print(f"PREV {prev} NEXT {next} C {circuit}")
             nt = self.input_at(next)
-            #nt = Day.Base.token_at(b, next)
             if nt == AdventDay.DAMAGED:
-                #i += 1
-                #continue
                 v = [x for x in self._valid_traces_at(next) if self._can_reach(next, x, prev)]
-                #n = self._reachable_neighbors(next)
-                debug_print(f"CHECK {v}")
+                #debug_print(f"CHECK {v}")
                 # repair if possible
-                #break
-                self._repair_trace_at(next, v[0])
+                #self._repair_trace_at(next, v[0])
+                debug_print(f"TRY {v[v_index]}")
+                self._repair_trace_at(next, v[v_index])
+                trace_log[next] = {
+                    "v": v,
+                    "v_index": 0,
+                }
+                #debug_print(f"TR {trace_log}")
                 self.print_input()
-                #continue
+            else:
+                trace_log[next] = {
+                    "v": [self.input_at(next)],
+                    "v_index": 0,
+                }
+
             # onward
-            circuit.append(next)
+            
+            #circuit.append(next)
             i += 1
-
-        return circuit
+        debug_print(f"TR {trace_log}")
         
-
 
     def _neighbors_with_traces(self, coord):
         return [x for x in self.grid.neighborhood(coord) if self.input_at(x) in AdventDay.TRACES]
